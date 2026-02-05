@@ -13,6 +13,8 @@
     <header>
         <h1>🍳 RecipeJS</h1>
         <p>Your Functional Cooking Companion</p>
+        <input type="text" id="searchInput" placeholder="Search recipes..." />
+
     </header>
 
     <main>
@@ -32,9 +34,17 @@
             </div>
         </section>
         <div id="recipe-container">
+            <p id="recipeCounter"></p>
+
             <!-- Recipe cards will be rendered here by JavaScript -->
         </div>
     </main>
 
     <script src="app.js"></script>
+    <label>
+        <input type="checkbox" id="favoritesOnly" />
+        Show Favorites Only
+    </label>
+
+
 </body>

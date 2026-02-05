@@ -200,6 +200,26 @@ updateDisplay();
 
 const RecipeApp = (function () {
     console.log("RecipeApp initializing...");
+    const searchInput = document.getElementById("searchInput");
+
+    let searchQuery = "";
+
+    const debounce = (fn, delay = 300) => {
+        let timer;
+        return (...args) => {
+            clearTimeout(timer);
+            timer = setTimeout(() => fn(...args), delay);
+        };
+    };
+
+    const handleSearch = debounce((value) => {
+        searchQuery = value.toLowerCase();
+        renderRecipes();
+    }, 300);
+
+    searchInput.addEventListener("input", (e) => {
+        handleSearch(e.target.value);
+    });
 
     // ---------- DATA ----------
     const recipes = [
@@ -283,11 +303,8 @@ const RecipeApp = (function () {
     `;
     };
 
-    // ---------- RENDER ----------
-    const renderRecipes = () => {
-        const container = document.getElementById("recipe-container");
-        container.innerHTML = recipes.map(createRecipeCard).join("");
-    };
+
+
 
     // ---------- EVENT DELEGATION ----------
     const handleToggleClick = (e) => {
@@ -327,4 +344,71 @@ const RecipeApp = (function () {
 })();
 
 RecipeApp.init();
+
+const FAVORITES_KEY = "favoriteRecipes";
+let favorites = new Set(JSON.parse(localStorage.getItem(FAVORITES_KEY)) || []);
+const toggleFavorite = (id) => {
+    favorites.has(id) ? favorites.delete(id) : favorites.add(id);
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites]));
+    renderRecipes();
+};
+
+<button class="favorite-btn" data-id="${recipe.id}">
+    ${favorites.has(recipe.id) ? "❤️" : "🤍"}
+</button>
+
+document.addEventListener("click", (e) => {
+    if (e.target.classList.contains("favorite-btn")) {
+        toggleFavorite(e.target.dataset.id);
+    }
+});
+const favoritesOnlyCheckbox = document.getElementById("favoritesOnly");
+let showFavoritesOnly = false;
+
+favoritesOnlyCheckbox.addEventListener("change", (e) => {
+    showFavoritesOnly = e.target.checked;
+    renderRecipes();
+});
+const recipeCounter = document.getElementById("recipeCounter");
+
+const updateCounter = (shown, total) => {
+    recipeCounter.textContent = `Showing ${shown} of ${total} recipes`;
+};
+
+// ---------- RENDER ----------
+const renderRecipe = () => {
+    const container = document.getElementById("recipe-container");
+    container.innerHTML = recipes.map(createRecipeCard).join("");
+};
+const renderRecipeii = () => {
+    let filteredRecipes = [...recipes];
+
+    // Search filter
+    if (searchQuery) {
+        filteredRecipes = filteredRecipes.filter(recipe =>
+            recipe.title.toLowerCase().includes(searchQuery) ||
+            recipe.ingredients.some(ing =>
+                ing.toLowerCase().includes(searchQuery)
+            )
+        );
+    }
+
+    // Favorites-only filter
+    if (showFavoritesOnly) {
+        filteredRecipes = filteredRecipes.filter(recipe =>
+            favorites.has(recipe.id)
+        );
+    }
+
+    // Apply existing sort/filter logic here (unchanged)
+
+    recipeContainer.innerHTML = "";
+
+    filteredRecipes.forEach(recipe => {
+        recipeContainer.appendChild(createRecipeCard(recipe));
+    });
+
+    updateCounter(filteredRecipes.length, recipes.length);
+};
+
 
